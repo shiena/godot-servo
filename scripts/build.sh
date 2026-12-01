@@ -55,6 +55,10 @@ say() { printf '\033[36m>> %s\033[0m\n' "$1"; }
 ok()  { printf '\033[32m%s\033[0m\n' "$1"; }
 die() { printf '\033[31m%s\033[0m\n' "$1" >&2; exit 1; }
 
+if [ "$do_build" = 1 ] || [ "$do_checks" = 1 ]; then
+	python3 "$repo_root/scripts/patch-servo-select.py"
+fi
+
 if [ "$android" = 1 ]; then
 	case "$abi" in
 		arm64-v8a)   triple=aarch64-linux-android ;;
