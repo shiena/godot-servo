@@ -1,0 +1,25 @@
+# Temporary Servo 0.9 Android buffer trait fix.
+[package]
+name = "servo-media-gstreamer-render-android"
+version = "0.9.0"
+authors = ["The Servo Project Developers"]
+license = "MPL-2.0"
+edition = "2024"
+publish = false
+rust-version = "1.88.0"
+repository = "https://github.com/servo/servo"
+description = "A component of the servo web-engine."
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+glib = "0.22"
+gstreamer = { version = "0.25", features = ["v1_18"] }
+gstreamer-gl = "0.25"
+gstreamer-gl-egl = "0.25"
+gstreamer-video = "0.25"
+servo-media-gstreamer-render = { version = "=0.9.0" }
+servo-media-player = { version = "=0.9.0" }
+malloc_size_of = { package = "servo-malloc-size-of", version = "=0.9.0" }
+malloc_size_of_derive = "0.1"
