@@ -300,6 +300,8 @@ impl WebViewDelegate for ServoEventSink {
                     allow_multiple,
                 });
             }
+            // Tooltips are not currently displayed by the embedder.
+            EmbedderControl::Tooltip(_) => {}
             // File picker, color picker and context menu are not handled.
             // Dropping them here sends the default answer, choosing nothing, and
             // the page carries on.
