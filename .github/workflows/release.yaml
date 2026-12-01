@@ -10,6 +10,7 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
+  CARGO_NET_GIT_FETCH_WITH_CLI: "true"
 
 jobs:
   prepare:
@@ -18,6 +19,9 @@ jobs:
     outputs:
       version: ${{ steps.normalize.outputs.version }}
     steps:
+      - name: Enable long Git paths on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
@@ -62,6 +66,9 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 100
     steps:
+      - name: Enable long Git paths on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
       - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@stable
@@ -106,6 +113,9 @@ jobs:
           - os: ubuntu-24.04
             platform: linux
     steps:
+      - name: Enable long Git paths on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
       - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@stable
@@ -151,6 +161,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 100
     steps:
+      - name: Enable long Git paths on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
       - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@stable
@@ -171,8 +184,8 @@ jobs:
 
       # Without this Android gets no WebGPU adapter; see the script. ci.yaml runs
       # the same step, so a patch that no longer applies fails there first.
-      - name: Patch wgpu-core
-        run: ./scripts/patch-wgpu-core.sh
+      - name: Patch wgpu-types
+        run: ./scripts/patch-wgpu-types.sh
 
       - uses: actions/cache@v4
         with:
@@ -203,6 +216,9 @@ jobs:
     steps:
       # Full history: this job pushes, and a shallow clone is not a reliable thing
       # to push from.
+      - name: Enable long Git paths on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0

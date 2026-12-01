@@ -8,6 +8,7 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
+  CARGO_NET_GIT_FETCH_WITH_CLI: "true"
 
 jobs:
   security-audit:
@@ -17,12 +18,15 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Enable long Git paths on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - name: Install cargo-audit
         run: cargo install cargo-audit --version 0.22.2 --locked
-      # Keep unpatched advisories visible, including RUSTSEC-2023-0071 in
-      # Servo's RSA dependency. Do not silently treat them as resolved.
+      # Keep unpatched cookie and SQLite advisories visible.
+      # Do not silently treat them as resolved.
       - name: Audit dependencies
         run: cargo audit --deny unsound --deny yanked
 
@@ -33,6 +37,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Enable long Git paths on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -46,6 +53,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Enable long Git paths on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
       - uses: actions/checkout@v7
       - name: Install gdtoolkit
         run: python3 -m pip install --quiet "gdtoolkit==4.*"
@@ -60,6 +70,9 @@ jobs:
     # above that, so a stalled self check cannot hold a runner for the default six.
     timeout-minutes: 100
     steps:
+      - name: Enable long Git paths on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
       - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@stable
@@ -123,6 +136,9 @@ jobs:
       matrix:
         os: [macos-latest, ubuntu-24.04]
     steps:
+      - name: Enable long Git paths on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
       - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@stable
@@ -170,6 +186,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 100
     steps:
+      - name: Enable long Git paths on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
       - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@stable
@@ -184,10 +203,9 @@ jobs:
         run: cargo install cargo-ndk --locked
 
       # Without this Android gets no WebGPU adapter; see the script. Running it
-      # here rather than only at release means a wgpu-core the patch no longer
-      # applies to fails on the change that moved it.
-      - name: Patch wgpu-core
-        run: ./scripts/patch-wgpu-core.sh
+      # here catches incompatible wgpu-types updates before release.
+      - name: Patch wgpu-types
+        run: ./scripts/patch-wgpu-types.sh
 
       # The runner has ANDROID_NDK_ROOT as a real environment variable.
       # `${{ env.* }}` only sees the workflow's own env, so copy it across here.
