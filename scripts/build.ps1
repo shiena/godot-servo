@@ -41,6 +41,8 @@ $binDir = Join-Path $repoRoot 'addons\godot_servo\bin\windows'
 
 # The SDK is needed by the Rust bindings at link time.
 if (-not $NoBuild -or $Checks) {
+    python "$PSScriptRoot/patch-servo-select.py"
+    if ($LASTEXITCODE -ne 0) { Die 'Servo select patch failed' }
     $gstRoot = (python "$PSScriptRoot/gstreamer_sdk.py" windows | Select-Object -Last 1)
     if ($LASTEXITCODE -ne 0 -or -not $gstRoot) { Die 'GStreamer SDK setup failed' }
     $env:PATH = "$gstRoot/bin;$env:PATH"
