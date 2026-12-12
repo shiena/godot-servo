@@ -299,6 +299,9 @@ jobs:
           zip -r "$NAME.zip" "$NAME"
           echo "DEMO_ARCHIVE=$NAME.zip" >> "$GITHUB_ENV"
 
+      - name: Check packaged GDExtension dependencies
+        run: python3 scripts/check_release_archive.py "$ARCHIVE" "$DEMO_ARCHIVE"
+
       # `--unreleased --tag` rather than `--latest`: the tag does not exist yet,
       # because `gh release create` below is what makes it. `--latest` would
       # resolve to the previous release and describe that one instead.
