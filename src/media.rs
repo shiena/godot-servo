@@ -45,7 +45,14 @@ pub fn initialize() -> bool {
         }
         std::env::set_var("GST_PLUGIN_SYSTEM_PATH_1_0", plugins);
     }
-    if let Err(error) = gstreamer::init() {
+    // GLib copies the caller's Windows thread priority when a plugin starts a
+    // thread. Scan on a fresh default-priority thread instead of the engine
+    // thread, whose priority Windows may reject for a new thread.
+    #[cfg(windows)]
+    let result = std::thread::spawn(gstreamer::init).join().unwrap();
+    #[cfg(not(windows))]
+    let result = gstreamer::init();
+    if let Err(error) = result {
         godot::global::godot_error!("godot-servo: GStreamer initialization failed: {error}");
         return false;
     }
