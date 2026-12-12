@@ -21,6 +21,8 @@ fn self_directory() -> Option<std::path::PathBuf> {
 
 pub fn initialize() -> bool {
     #[cfg(windows)]
+    std::env::set_var("GST_REGISTRY_FORK", "no");
+    #[cfg(windows)]
     let directory = crate::angle_loader::self_directory();
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     let directory = self_directory();
@@ -33,10 +35,6 @@ pub fn initialize() -> bool {
         {
             // Windows also resolves delay-loaded dependencies when a plugin starts.
             let runtime = plugins.parent().unwrap();
-            std::env::set_var(
-                "GST_PLUGIN_SCANNER_1_0",
-                runtime.join("gst-plugin-scanner.exe"),
-            );
             let mut paths = vec![runtime.to_path_buf()];
             paths.extend(std::env::split_paths(
                 &std::env::var_os("PATH").unwrap_or_default(),

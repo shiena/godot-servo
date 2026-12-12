@@ -6,6 +6,8 @@ import shutil
 import subprocess
 import sys
 
+WINDOWS_SCANNER = "gst-plugin-scanner.exe"
+
 PLUGINS = """coreelements app audioconvert audioresample audiomixer audioparsers
 audiofx autodetect gio id3demux isomp4 matroska ogg opus playback typefindfunctions
 videoconvertscale videofilter videorate videoparsersbad volume vorbis wavparse
@@ -43,7 +45,7 @@ def stage(platform, sdk, dest):
         elif name in ("coreelements", "app", "playback", "audioconvert", "isomp4"):
             raise RuntimeError(f"Missing required plugin: {plugin}")
     if platform == "windows":
-        shutil.copy2(sdk / "libexec/gstreamer-1.0/gst-plugin-scanner.exe", dest)
+        (dest / WINDOWS_SCANNER).unlink(missing_ok=True)
         for dll in (sdk / "bin").glob("*.dll"):
             if dll.name.lower() not in ("libegl.dll", "libglesv2.dll"):
                 shutil.copy2(dll, dest)
@@ -110,9 +112,16 @@ def manifest(file, bins):
     for platform in ("windows", "macos", "linux"):
         deps = bins / platform / "export-deps.json"
         if deps.exists():
+            entries = json.loads(deps.read_text())
+            if platform == "windows":
+                # Release packaging can reuse an artifact from an older build.
+                (deps.parent / WINDOWS_SCANNER).unlink(missing_ok=True)
+                if WINDOWS_SCANNER in entries:
+                    del entries[WINDOWS_SCANNER]
+                    deps.write_text(json.dumps(entries, indent=2, sort_keys=True))
             key = platform if platform == "macos" else platform + ".x86_64"
             mapping = {f"res://addons/godot_servo/bin/{platform}/{k}": v
-                       for k, v in json.loads(deps.read_text()).items()}
+                       for k, v in entries.items()}
             text += key + " = " + json.dumps(mapping, indent=2) + "\n"
     file.write_text(text)
 
